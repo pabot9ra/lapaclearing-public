@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ЛапаКлиринг — Питч-дека · Хакатон «Дай лапу»</title>
+  <style>
+    :root {
+      --bg: #F7F7F8;
+      --surface: #FFFFFF;
+      --dark: #121212;
+      --dark-card: #1B1D21;
+      --dark-border: #2C3037;
+      --ink: #111315;
+      --muted: #5C6370;
+      --border: #E5E7EB;
+      --yellow: #FFDD2D;
+      --yellow-hover: #F2CF1D;
+      --emerald: #10B981;
+      --emerald-bg: #ECFDF5;
+      --emerald-ink: #065F46;
+      --amber: #F59E0B;
+      --amber-bg: #FFFBEB;
+      --amber-ink: #92400E;
+      --red: #EF4444;
+      --red-bg: #FEF2F2;
+      --red-ink: #991B1B;
+      --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--dark);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .deck {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: clamp(28px, 3.8vw, 56px) clamp(32px, 4.8vw, 72px) clamp(68px, 6.5vh, 88px);
+      background: var(--bg);
+      color: var(--ink);
+      opacity: 0;
+      transition: opacity 180ms ease;
+    }
+
+    .slide.active {
+      display: flex;
+      opacity: 1;
+    }
+
+    .slide--dark {
+      background: var(--dark);
+      color: #FFFFFF;
+    }
+
+    /* Top bar inside slide */
+    .slide-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-shrink: 0;
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--yellow);
+      color: var(--dark);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .slide-tag {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+    }
+
+    .slide--dark .slide-tag {
+      background: var(--dark-card);
+      border-color: var(--dark-border);
+      color: #D1D5DB;
+    }
+
+    /* Main slide body */
+    .slide-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: clamp(18px, 2.4vh, 30px);
+      min-height: 0;
+      padding: 16px 0;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--dark);
+      background: var(--yellow);
+      padding: 6px 14px;
+      border-radius: 999px;
+      width: fit-content;
+    }
+
+    h1 {
+      font-size: clamp(40px, 5.2vw, 72px);
+      line-height: 1.04;
+      letter-spacing: -0.03em;
+      font-weight: 700;
+    }
+
+    h2 {
+      font-size: clamp(30px, 3.6vw, 50px);
+      line-height: 1.1;
+      letter-spacing: -0.025em;
+      font-weight: 700;
+    }
+
+    h3 {
+      font-size: clamp(18px, 1.5vw, 22px);
+      line-height: 1.25;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+
+    .lead {
+      font-size: clamp(18px, 1.7vw, 24px);
+      line-height: 1.45;
+      color: var(--muted);
+      max-width: 820px;
+    }
+
+    .slide--dark .lead {
+      color: #A1A8B3;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hl-yellow {
+      color: var(--yellow);
+    }
+
+    .hl-mark {
+      background: var(--yellow);
+      color: var(--dark);
+      padding: 0 8px;
+      border-radius: 6px;
+      display: inline-block;
+    }
+
+    /* Grids & Cards */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: clamp(18px, 2vw, 26px);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .slide--dark .card {
+      background: var(--dark-card);
+      border-color: var(--dark-border);
+      color: #FFFFFF;
+    }
+
+    .card--yellow {
+      background: var(--yellow);
+      border-color: var(--yellow);
+      color: var(--dark);
+    }
+
+    .card--red {
+      background: var(--red-bg);
+      border-color: #FECACA;
+    }
+
+    .card--emerald {
+      background: var(--emerald-bg);
+      border-color: #A7F3D0;
+    }
+
+    .card--dark {
+      background: var(--dark);
+      border-color: var(--dark);
+      color: #FFFFFF;
+    }
+
+    .card p {
+      font-size: clamp(14px, 1.15vw, 17px);
+      line-height: 1.45;
+      color: var(--muted);
+    }
+
+    .slide--dark .card p,
+    .card--dark p {
+      color: #B4BAC5;
+    }
+
+    .card--yellow p {
+      color: #2B2D31;
+    }
+
+    .card--red p {
+      color: #7F1D1D;
+    }
+
+    .card--emerald p {
+      color: #065F46;
+    }
+
+    .metric {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: clamp(28px, 3vw, 44px);
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+    }
+
+    .step-num {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--dark);
+      color: var(--yellow);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+      width: fit-content;
+    }
+
+    .pill--emerald {
+      background: var(--emerald-bg);
+      color: var(--emerald-ink);
+      border: 1px solid #A7F3D0;
+    }
+
+    .pill--red {
+      background: var(--red-bg);
+      color: var(--red-ink);
+      border: 1px solid #FECACA;
+    }
+
+    .pill--amber {
+      background: var(--amber-bg);
+      color: var(--amber-ink);
+      border: 1px solid #FDE68A;
+    }
+
+    .pill--dark {
+      background: var(--dark-card);
+      color: #E5E7EB;
+      border: 1px solid var(--dark-border);
+    }
+
+    .pill--yellow {
+      background: var(--yellow);
+      color: var(--dark);
+      border: 1px solid var(--yellow);
+    }
+
+    /* Slide 1 hero split */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      gap: 32px;
+      align-items: center;
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .hero-stat {
+      background: var(--dark-card);
+      border: 1px solid var(--dark-border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .hero-stat .metric {
+      font-size: clamp(24px, 2.3vw, 34px);
+      color: var(--yellow);
+    }
+
+    .hero-stat span {
+      font-size: 14px;
+      color: #B4BAC5;
+      line-height: 1.35;
+    }
+
+    /* Comparison strip on Slide 2 */
+    .compare-bar {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 18px;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 24px;
+    }
+
+    .compare-arrow {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--yellow);
+      color: var(--dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 20px;
+    }
+
+    /* Demo panel Slide 4 */
+    .demo-layout {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .demo-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .demo-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      background: var(--dark-card);
+      border: 1px solid var(--dark-border);
+      border-radius: 14px;
+      padding: 14px 18px;
+    }
+
+    .demo-step strong {
+      display: block;
+      font-size: 17px;
+      margin-bottom: 3px;
+      color: #FFFFFF;
+    }
+
+    .demo-step span {
+      font-size: 14px;
+      color: #A1A8B3;
+      line-height: 1.4;
+    }
+
+    .qr-invite {
+      background: var(--yellow);
+      color: var(--dark);
+      border-radius: 20px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .qr-frame {
+      background: #FFFFFF;
+      border-radius: 16px;
+      padding: 20px;
+      border: 2px solid var(--dark);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      text-align: center;
+    }
+
+    .route-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .route-chip {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 8px;
+      background: var(--dark);
+      color: var(--yellow);
+      text-decoration: none;
+    }
+
+    /* Architecture diagram Slide 5 */
+    .arch-flow {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .arch-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .arch-box code {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      background: #F1F5F9;
+      color: var(--ink);
+      padding: 4px 8px;
+      border-radius: 6px;
+      width: fit-content;
+    }
+
+    .guard-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .guard-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--dark);
+      color: #FFFFFF;
+      border-radius: 12px;
+      padding: 14px 18px;
+      font-size: 15px;
+    }
+
+    .guard-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* Checklist Slide 6 */
+    .check-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .check-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: clamp(14px, 1.15vw, 17px);
+      line-height: 1.4;
+    }
+
+    .check-icon {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--emerald);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .check-icon--yellow {
+      background: var(--yellow);
+      color: var(--dark);
+    }
+
+    /* Bottom Navigation HUD */
+    .hud {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 58px;
+      padding: 0 clamp(20px, 4vw, 56px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(18, 18, 18, 0.92);
+      border-top: 1px solid #2A2D34;
+      color: #E5E7EB;
+      z-index: 50;
+      user-select: none;
+    }
+
+    .progress-track {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 58px;
+      height: 3px;
+      background: rgba(148, 163, 184, 0.25);
+      z-index: 51;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--yellow);
+      width: 16.66%;
+      transition: width 200ms ease;
+    }
+
+    .hud-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 13px;
+      color: #9CA3AF;
+    }
+
+    .hud-dots {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hud-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      border: none;
+      background: #4B5563;
+      cursor: pointer;
+      transition: width 160ms ease, background 160ms ease;
+    }
+
+    .hud-dot.active {
+      width: 28px;
+      background: var(--yellow);
+    }
+
+    .hud-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hud-counter {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 600;
+      color: #FFFFFF;
+      min-width: 68px;
+      text-align: center;
+    }
+
+    .nav-btn {
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: 1px solid #374151;
+      background: #1F2229;
+      color: #FFFFFF;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 140ms ease, border-color 140ms ease;
+    }
+
+    .nav-btn:hover {
+      background: #2C313A;
+      border-color: #6B7280;
+    }
+
+    .nav-btn--primary {
+      background: var(--yellow);
+      border-color: var(--yellow);
+      color: var(--dark);
+    }
+
+    .nav-btn--primary:hover {
+      background: var(--yellow-hover);
+      border-color: var(--yellow-hover);
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    @media (max-width: 960px) {
+      .hero-grid,
+      .demo-layout,
+      .grid-4,
+      .arch-flow,
+      .grid-3,
+      .grid-2,
+      .guard-list,
+      .compare-bar {
+        grid-template-columns: 1fr;
+      }
+      .compare-arrow {
+        display: none;
+      }
+      .slide {
+        overflow-y: auto;
+      }
+    }
+
+    @media print {
+      html, body, .deck {
+        height: auto;
+        overflow: visible;
+      }
+      .slide {
+        position: static;
+        display: flex !important;
+        opacity: 1 !important;
+        height: 100vh;
+        page-break-after: always;
+      }
+      .hud, .progress-track {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="deck" id="deck" aria-live="polite">
+
+    <!-- ==================== SLIDE 1: TITLE ==================== -->
+    <section class="slide slide--dark active" data-slide="1">
+      <div class="slide-top">
+        <div class="brand-mark">
+          <span class="brand-badge">Л</span>
+          <span>ЛапаКлиринг</span>
+        </div>
+        <div class="slide-tag">Хакатон «Дай лапу» · ИТ-Хаб Т-Банка · Минск</div>
+      </div>
+
+      <div class="slide-body">
+        <div class="hero-grid">
+          <div style="display:flex; flex-direction:column; gap:20px;">
+            <span class="eyebrow">P2B-клиринг ветсчетов + пристройство</span>
+            <h1>Помощь животным <span class="hl-yellow">без переводов</span> на личные карты</h1>
+            <p class="lead">
+              Каталог и свайп питомцев + прямая адресная оплата счетов минских ветклиник через ЕРИП / E-POS,
+              AI-антифрод по УНП и прозрачный отчёт до каждой копейки.
+            </p>
+            <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:4px;">
+              <span class="pill pill--yellow">0 BYN на карту физлица</span>
+              <span class="pill pill--dark">AI-антифрод + 2-й контур клиники</span>
+              <span class="pill pill--dark">Live-демо с QR для жюри</span>
+            </div>
+          </div>
+
+          <div class="hero-stats">
+            <div class="hero-stat">
+              <div class="metric">100%</div>
+              <span>средств идёт напрямую на р/с верифицированной ветклиники</span>
+            </div>
+            <div class="hero-stat">
+              <div class="metric">0 BYN</div>
+              <span>налоговый риск волонтёра по ст. 208 НК РБ</span>
+            </div>
+            <div class="hero-stat">
+              <div class="metric">409</div>
+              <span>атомарная бронь микро-лотов исключает пересборы и гонки</span>
+            </div>
+            <div class="hero-stat">
+              <div class="metric">6 экранов</div>
+              <span>рабочий MVP + SQLite WAL + CSV-отчёт готовы за 2 часа</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 2: PROBLEM ==================== -->
+    <section class="slide" data-slide="2">
+      <div class="slide-top">
+        <div class="brand-mark">
+          <span class="brand-badge">Л</span>
+          <span>ЛапаКлиринг</span>
+        </div>
+        <div class="slide-tag">02 · Проблема</div>
+      </div>
+
+      <div class="slide-body">
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <span class="eyebrow">Почему сборы на животных буксуют в Беларуси</span>
+          <h2>Личная карта волонтёра — главная точка <span class="hl-mark">мошенничества и риска</span></h2>
+        </div>
+
+        <div class="grid-3">
+          <div class="card card--red">
+            <span class="pill pill--red">Мошенники и дубли</span>
+            <h3>Фейковые счета в соцсетях</h3>
+            <p>
+              В сторис подставляют чужие чеки, рисуют «липовые» УНП и собирают на одну карту по три раза.
+              Донор не видит, настоящий ли счёт и сколько реально осталось закрыть.
+            </p>
+          </div>
+
+          <div class="card">
+            <span class="pill pill--amber">Налоговый барьер РБ</span>
+            <h3>Риск по ст. 208 НК РБ</h3>
+            <p>
+              Переводы на личную карту физлица от неродственников сверх годового лимита облагаются подоходным налогом.
+              После закрытия единой площадки <span class="mono">SaveUs.by</span> честные волонтёры остались без безопасного инструмента.
+            </p>
+          </div>
+
+          <div class="card">
+            <span class="pill pill--amber">Проблема ветклиник</span>
+            <h3>Зависшие долги без клиринга</h3>
+            <p>
+              Минские клиники («Доктор Вет», «Альфа-Вет», «Сас Энимал Сервис») уже подключены к ЕРИП / E-POS,
+              но им некогда вручную администрировать сборы и отчитываться перед донорами.
+            </p>
+          </div>
+        </div>
+
+        <div class="compare-bar">
+          <div>
+            <div style="font-size:13px; font-weight:700; text-transform:uppercase; color:var(--red-ink); margin-bottom:4px;">Как сейчас (P2P-хаос)</div>
+            <div style="font-size:16px; color:var(--ink);">Скрин в сторис → перевод на карту физлица → нет отчёта → недоверие и пересбор</div>
+          </div>
+          <div class="compare-arrow">→</div>
+          <div>
+            <div style="font-size:13px; font-weight:700; text-transform:uppercase; color:var(--emerald-ink); margin-bottom:4px;">С ЛапаКлиринг (P2B-клиринг)</div>
+            <div style="font-size:16px; font-weight:600; color:var(--ink);">Верифицированный счёт → микро-лот ЕРИП → р/с клиники → автозакрытие на 0 BYN</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 3: SOLUTION ==================== -->
+    <section class="slide" data-slide="3">
+      <div class="slide-top">
+        <div class="brand-mark">
+          <span class="brand-badge">Л</span>
+          <span>ЛапаКлиринг</span>
+        </div>
+        <div class="slide-tag">03 · Решение</div>
+      </div>
+
+      <div class="slide-body">
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <span class="eyebrow">Убираем личную карту из цепочки денег</span>
+          <h2>4 шага от карточки питомца до закрытого счёта</h2>
+        </div>
+
+        <div class="grid-4">
+          <div class="card">
+            <div style="display:flex; align-items:center; justify-content:space-between;">
+              <span class="step-num">01</span>
+              <span class="mono" style="font-size:12px; color:var(--muted);">/ · /case/[id]</span>
+            </div>
+            <h3>Тиндер-свайп и каталог</h3>
+            <p>
+              Лента и свайп-колода питомцев с фото, возрастом и историей.
+              Кнопка <strong>«Забрать в семью»</strong> сохраняет отклик в БД и помогает найти дом параллельно со сбором.
+            </p>
+          </div>
+
+          <div class="card">
+            <div style="display:flex; align-items:center; justify-content:space-between;">
+              <span class="step-num">02</span>
+              <span class="mono" style="font-size:12px; color:var(--muted);">/upload · /clinic</span>
+            </div>
+            <h3>AI-антифрод по УНП</h3>
+            <p>
+              Vision AI режет счёт клиники на микро-лоты. Сервер жёстко блокирует поддельный УНП, дубликат файла/карты
+              и расхождение суммы. Клиника подтверждает долг в 1 клик.
+            </p>
+          </div>
+
+          <div class="card card--yellow">
+            <div style="display:flex; align-items:center; justify-content:space-between;">
+              <span class="step-num">03</span>
+              <span class="mono" style="font-size:12px; color:var(--dark);">ЕРИП / E-POS</span>
+            </div>
+            <h3>Микро-лоты ЕРИП</h3>
+            <p>
+              Донор выбирает конкретную услугу (<em>«Рентген — 35 BYN»</em>), бронирует лот на 10 мин и платит напрямую клинике.
+              После оплаты — <strong>Stories-открытка 9:16</strong> от питомца.
+            </p>
+          </div>
+
+          <div class="card card--emerald">
+            <div style="display:flex; align-items:center; justify-content:space-between;">
+              <span class="step-num">04</span>
+              <span class="mono" style="font-size:12px; color:var(--emerald-ink);">/report · CSV</span>
+            </div>
+            <h3>Прозрачный отчёт</h3>
+            <p>
+              Публичная сводка из SQLite: сколько собрано, разбивка по категориям лечения и клиникам с УНП,
+              полный реестр транзакций с маскированным <span class="mono">ERIP•••</span> и экспорт CSV.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 4: LIVE DEMO ==================== -->
+    <section class="slide slide--dark" data-slide="4">
+      <div class="slide-top">
+        <div class="brand-mark">
+          <span class="brand-badge">Л</span>
+          <span>ЛапаКлиринг</span>
+        </div>
+        <div class="slide-tag">04 · Живое демо</div>
+      </div>
+
+      <div class="slide-body">
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <span class="eyebrow">Проверяем прямо сейчас — без слайдов и заглушек</span>
+          <h2>Приглашаем жюри <span class="hl-yellow">закрыть микро-лот</span> со смартфона</h2>
+        </div>
+
+        <div class="demo-layout">
+          <div class="demo-steps">
+            <div class="demo-step">
+              <span class="step-num" style="background:var(--red); color:#FFF;">1</span>
+              <div>
+                <strong>Антифрод вживую (<span class="mono">/upload</span>)</strong>
+                <span>Загружаем поддельный счёт «ВетПомощь Люкс» (УНП <span class="mono">199999999</span>) → красный hard-fail. Затем загружаем валидный счёт «Доктор Вет» (<span class="mono">190659956</span>) → авто-разбивка на лоты.</span>
+              </div>
+            </div>
+
+            <div class="demo-step">
+              <span class="step-num" style="background:var(--emerald); color:#FFF;">2</span>
+              <div>
+                <strong>2-й контур клиники (<span class="mono">/clinic</span>)</strong>
+                <span>Вход по серверному PIN, клиника подтверждает долг в 1 клик — сбор переходит в статус <span class="mono">active</span> и появляется на пульте проектора.</span>
+              </div>
+            </div>
+
+            <div class="demo-step">
+              <span class="step-num" style="background:var(--yellow); color:var(--dark);">3</span>
+              <div>
+                <strong>Интерактив с жюри (<span class="mono">/demo</span> → смартфон)</strong>
+                <span>Жюри сканируют QR на экране <span class="mono">/demo</span> и оплачивают микро-лот в песочнице ЕРИП (или загружают чек <span class="mono">receipt-valid.png</span>). Попытка занять один лот вдвоём вернёт честный <span class="mono">409 Conflict</span>.</span>
+              </div>
+            </div>
+
+            <div class="demo-step">
+              <span class="step-num" style="background:#374151; color:#FFF;">4</span>
+              <div>
+                <strong>Realtime-закрытие и отчёт (<span class="mono">/report</span>)</strong>
+                <span>Проектор по SSE обнуляет долг до <span class="mono">0 BYN</span>, донору выдаётся открытка 9:16, а запись мгновенно попадает в публичный отчёт и CSV.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="qr-invite">
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <div style="font-family:var(--font-mono); font-size:13px; font-weight:700; text-transform:uppercase;">Экран пульта защиты</div>
+              <h3 style="font-size:28px; line-height:1.15;">Переключаемся на <span class="mono">/demo</span></h3>
+              <p style="font-size:15px; line-height:1.45; color:#2B2D31;">
+                На пульте проектора генерируется живой QR-код с публичного HTTPS-адреса туннеля — наведите камеру телефона и выкупите любой открытый лот.
+              </p>
+            </div>
+
+            <div class="qr-frame">
+              <svg width="112" height="112" viewBox="0 0 112 112" fill="none" aria-hidden="true">
+                <rect x="4" y="4" width="32" height="32" rx="4" stroke="#121212" stroke-width="6"/>
+                <rect x="14" y="14" width="12" height="12" fill="#121212"/>
+                <rect x="76" y="4" width="32" height="32" rx="4" stroke="#121212" stroke-width="6"/>
+                <rect x="86" y="14" width="12" height="12" fill="#121212"/>
+                <rect x="4" y="76" width="32" height="32" rx="4" stroke="#121212" stroke-width="6"/>
+                <rect x="14" y="86" width="12" height="12" fill="#121212"/>
+                <rect x="46" y="8" width="10" height="10" fill="#121212"/>
+                <rect x="46" y="26" width="10" height="18" fill="#121212"/>
+                <rect x="62" y="16" width="8" height="20" fill="#121212"/>
+                <rect x="8" y="46" width="18" height="10" fill="#121212"/>
+                <rect x="34" y="46" width="24" height="10" fill="#121212"/>
+                <rect x="66" y="46" width="12" height="12" fill="#121212"/>
+                <rect x="86" y="46" width="22" height="10" fill="#121212"/>
+                <rect x="46" y="64" width="14" height="14" fill="#121212"/>
+                <rect x="68" y="66" width="12" height="24" fill="#121212"/>
+                <rect x="88" y="66" width="20" height="12" fill="#121212"/>
+                <rect x="46" y="86" width="14" height="22" fill="#121212"/>
+                <rect x="88" y="86" width="20" height="22" fill="#121212"/>
+              </svg>
+              <div style="font-weight:700; font-size:15px;">Живой QR генерируется на <span class="mono">/demo</span></div>
+              <div style="font-size:13px; color:var(--muted);">Адаптировано под мобильный экран 390px</div>
+            </div>
+
+            <div class="route-links">
+              <a class="route-chip" href="http://localhost:3000/demo" target="_blank" rel="noopener">Открыть /demo →</a>
+              <a class="route-chip" href="http://localhost:3000/upload" target="_blank" rel="noopener">/upload</a>
+              <a class="route-chip" href="http://localhost:3000/report" target="_blank" rel="noopener">/report</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 5: ARCHITECTURE ==================== -->
+    <section class="slide" data-slide="5">
+      <div class="slide-top">
+        <div class="brand-mark">
+          <span class="brand-badge">Л</span>
+          <span>ЛапаКлиринг</span>
+        </div>
+        <div class="slide-tag">05 · Архитектура и надёжность</div>
+      </div>
+
+      <div class="slide-body">
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <span class="eyebrow">Финтех-инварианты без компромиссов</span>
+          <h2>Один процесс, персистентный SQLite WAL и защита от гонок</h2>
+        </div>
+
+        <div class="arch-flow">
+          <div class="arch-box">
+            <span class="pill pill--yellow">Frontend + API</span>
+            <h3>Next.js 15 App Router</h3>
+            <p style="font-size:14px; color:var(--muted); line-height:1.45;">
+              Единый Node.js-процесс, TypeScript, строгая Zod-валидация всех POST-эндпоинтов без сырых стектрейсов.
+            </p>
+            <code>npm run start</code>
+          </div>
+
+          <div class="arch-box">
+            <span class="pill pill--emerald">Персистентность</span>
+            <h3>SQLite WAL + копейки</h3>
+            <p style="font-size:14px; color:var(--muted); line-height:1.45;">
+              <span class="mono">better-sqlite3</span> в <span class="mono">data/lapaclearing.db</span>. Все суммы строго <span class="mono">INTEGER</span> в копейках — переживает любой рестарт сервера.
+            </p>
+            <code>SUM(lots) == total_kop</code>
+          </div>
+
+          <div class="arch-box">
+            <span class="pill pill--amber">Конкурентность</span>
+            <h3>Атомарные брони 409</h3>
+            <p style="font-size:14px; color:var(--muted); line-height:1.45;">
+              Условный <span class="mono">UPDATE</span> при бронировании лота на 10 мин + <span class="mono">idempotency_key</span> на оплату. Второй донор на тот же лот получает <span class="mono">409 Conflict</span>.
+            </p>
+            <code>hold_token + tx</code>
+          </div>
+
+          <div class="arch-box">
+            <span class="pill pill--red">Vision AI + Hard-Fail</span>
+            <h3>Серверный антифрод</h3>
+            <p style="font-size:14px; color:var(--muted); line-height:1.45;">
+              Gemini Vision через OpenRouter + мгновенный офлайн-fallback. ИИ лишь парсит документ, а блокирует <strong>сервер</strong>.
+            </p>
+            <code>UNP · SHA256 · ERIP TX</code>
+          </div>
+        </div>
+
+        <div class="guard-list">
+          <div class="guard-item">
+            <span class="guard-dot" style="background:var(--red);"></span>
+            <span><strong>4 жёстких правила антифрода:</strong> неизвестный УНП, дубль файла (<span class="mono">sha256</span>), дубль карты+суммы, расхождение строк и итога.</span>
+          </div>
+          <div class="guard-item">
+            <span class="guard-dot" style="background:var(--emerald);"></span>
+            <span><strong>Realtime без обрывов:</strong> проектор на <span class="mono">localhost</span> держит SSE со снапшотом, телефоны через Cloudflare Tunnel — polling каждые 2с.</span>
+          </div>
+          <div class="guard-item">
+            <span class="guard-dot" style="background:var(--yellow);"></span>
+            <span><strong>Безопасность:</strong> ноль секретов в git, чистый <span class="mono">.env.example</span>, серверная авторизация <span class="mono">/clinic</span> и <span class="mono">/api/demo/reset</span> по PIN / <span class="mono">X-Demo-Key</span>.</span>
+          </div>
+          <div class="guard-item">
+            <span class="guard-dot" style="background:var(--amber);"></span>
+            <span><strong>Путь в продакшен:</strong> замена песочницы ЕРИП на официальный webhook E-POS без изменения схемы БД и фронтенда.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 6: SUMMARY ==================== -->
+    <section class="slide slide--dark" data-slide="6">
+      <div class="slide-top">
+        <div class="brand-mark">
+          <span class="brand-badge">Л</span>
+          <span>ЛапаКлиринг</span>
+        </div>
+        <div class="slide-tag">06 · Итоги</div>
+      </div>
+
+      <div class="slide-body">
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <span class="eyebrow">Собрано, проверено и готово к запуску за 2 часа</span>
+          <h2>100% обязательного MVP + <span class="hl-yellow">6 работающих бонусов</span></h2>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <span class="pill pill--emerald">Обязательные сценарии MVP</span>
+            <ul class="check-list" style="margin-top:6px;">
+              <li><span class="check-icon">✓</span><span>Каталог и свайп-режим питомцев (фото, имя, возраст, описание, фильтры)</span></li>
+              <li><span class="check-icon">✓</span><span>Добавление питомца (<span class="mono">/upload</span>) с сохранением в SQLite WAL</span></li>
+              <li><span class="check-icon">✓</span><span>Полная карточка (<span class="mono">/case/[id]</span>) и кнопка «Забрать в семью» в БД</span></li>
+              <li><span class="check-icon">✓</span><span>Пожертвования с мгновенным обновлением общей суммы и автозакрытием</span></li>
+              <li><span class="check-icon">✓</span><span>Прозрачный отчёт (<span class="mono">/report</span>): итоги, категории, клиники, реестр + CSV</span></li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <span class="pill pill--yellow">6 работающих бонусов</span>
+            <ul class="check-list" style="margin-top:6px;">
+              <li><span class="check-icon check-icon--yellow">1</span><span>Прямой P2B-клиринг по микро-лотам ЕРИП / E-POS (атомарная бронь <span class="mono">409</span>)</span></li>
+              <li><span class="check-icon check-icon--yellow">2</span><span>Vision AI + серверный hard-fail антифрод счетов и чеков (с офлайн-fallback)</span></li>
+              <li><span class="check-icon check-icon--yellow">3</span><span>2-й контур: кабинет ветклиники (<span class="mono">/clinic</span>) с серверной проверкой PIN</span></li>
+              <li><span class="check-icon check-icon--yellow">4</span><span>Live-пульт проектора (<span class="mono">/demo</span>) с QR для жюри, SSE и сбросом за 5с</span></li>
+              <li><span class="check-icon check-icon--yellow">5</span><span>Вирусная Stories-открытка 9:16 от питомца с QR-кодом</span></li>
+              <li><span class="check-icon check-icon--yellow">6</span><span>Чистый E2E acceptance-прогон и локальные фикстуры без зависимостей</span></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card card--yellow" style="flex-direction:row; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px;">
+          <div>
+            <div style="font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:0.04em;">Готово к проверке жюри в чистом окружении</div>
+            <div style="font-size:20px; font-weight:700; margin-top:4px;">Спасибо! Готовы к вопросам жюри.</div>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+            <a class="route-chip" href="https://github.com/pabot9ra/lapaclearing-public" target="_blank" rel="noopener">github.com/pabot9ra/lapaclearing-public</a>
+            <a class="route-chip" href="http://localhost:3000/report" target="_blank" rel="noopener">Открыть /report →</a>
+            <a class="route-chip" href="http://localhost:3000/demo" target="_blank" rel="noopener">Открыть /demo →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="progress-track" aria-hidden="true">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+
+  <nav class="hud" aria-label="Навигация по слайдам">
+    <div class="hud-left">
+      <div class="hud-dots" id="hudDots" role="tablist" aria-label="Слайды"></div>
+      <span class="mono" style="font-size:12px;">← → / Пробел · 1–6 · F — полный экран</span>
+    </div>
+
+    <div class="hud-controls">
+      <button type="button" class="nav-btn" id="prevBtn" aria-label="Предыдущий слайд">← Назад</button>
+      <span class="hud-counter" id="counter">01 / 06</span>
+      <button type="button" class="nav-btn nav-btn--primary" id="nextBtn" aria-label="Следующий слайд">Далее →</button>
+    </div>
+  </nav>
+
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll(".slide"));
+      const total = slides.length;
+      const counter = document.getElementById("counter");
+      const progressFill = document.getElementById("progressFill");
+      const prevBtn = document.getElementById("prevBtn");
+      const nextBtn = document.getElementById("nextBtn");
+      const dotsContainer = document.getElementById("hudDots");
+
+      let current = 0;
+
+      // Parse initial slide from hash (#1..#6)
+      const hashNum = parseInt(window.location.hash.replace("#", ""), 10);
+      if (!Number.isNaN(hashNum) && hashNum >= 1 && hashNum <= total) {
+        current = hashNum - 1;
+      }
+
+      // Build dot indicators
+      const dots = slides.map((_, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "hud-dot";
+        btn.setAttribute("aria-label", "Слайд " + (idx + 1));
+        btn.addEventListener("click", () => goTo(idx));
+        dotsContainer.appendChild(btn);
+        return btn;
+      });
+
+      function render() {
+        slides.forEach((el, idx) => {
+          el.classList.toggle("active", idx === current);
+        });
+        dots.forEach((dot, idx) => {
+          dot.classList.toggle("active", idx === current);
+        });
+        counter.textContent = String(current + 1).padStart(2, "0") + " / " + String(total).padStart(2, "0");
+        progressFill.style.width = (((current + 1) / total) * 100).toFixed(2) + "%";
+        prevBtn.disabled = current === 0;
+        nextBtn.disabled = current === total - 1;
+        try {
+          history.replaceState(null, "", "#" + (current + 1));
+        } catch (_) {
+          // Ignore file:// history restrictions
+        }
+      }
+
+      function goTo(idx) {
+        current = Math.max(0, Math.min(total - 1, idx));
+        render();
+      }
+
+      prevBtn.addEventListener("click", () => goTo(current - 1));
+      nextBtn.addEventListener("click", () => goTo(current + 1));
+
+      // Click empty space on slide to advance (ignore links/buttons)
+      document.getElementById("deck").addEventListener("click", (e) => {
+        if (e.target.closest("a, button")) return;
+        const x = e.clientX;
+        if (x < window.innerWidth * 0.22) {
+          goTo(current - 1);
+        } else {
+          goTo(current + 1);
+        }
+      });
+
+      // Keyboard navigation
+      document.addEventListener("keydown", (e) => {
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+        if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") {
+          e.preventDefault();
+          goTo(current + 1);
+        } else if (e.key === "ArrowLeft" || e.key === "PageUp" || e.key === "Backspace") {
+          e.preventDefault();
+          goTo(current - 1);
+        } else if (e.key === "Home") {
+          e.preventDefault();
+          goTo(0);
+        } else if (e.key === "End") {
+          e.preventDefault();
+          goTo(total - 1);
+        } else if (e.key >= "1" && e.key <= String(total)) {
+          goTo(parseInt(e.key, 10) - 1);
+        } else if (e.key.toLowerCase() === "f") {
+          if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen?.().catch(() => {});
+          } else {
+            document.exitFullscreen?.().catch(() => {});
+          }
+        }
+      });
+
+      // Touch swipe navigation
+      let touchStartX = null;
+      document.addEventListener("touchstart", (e) => {
+        touchStartX = e.changedTouches[0]?.clientX ?? null;
+      }, { passive: true });
+      document.addEventListener("touchend", (e) => {
+        if (touchStartX === null) return;
+        const dx = (e.changedTouches[0]?.clientX ?? touchStartX) - touchStartX;
+        touchStartX = null;
+        if (Math.abs(dx) > 48) {
+          goTo(dx < 0 ? current + 1 : current - 1);
+        }
+      }, { passive: true });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

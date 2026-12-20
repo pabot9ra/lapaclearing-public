@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="Рыжий кот">
+  <rect width="800" height="600" fill="#FDF6E7" />
+  <circle cx="400" cy="340" r="215" fill="#F8E7C4" />
+  <!-- Body -->
+  <path d="M250 600 C255 465 310 420 400 420 C490 420 545 465 550 600 Z" fill="#E69148" />
+  <path d="M342 600 C346 505 368 470 400 470 C432 470 454 505 458 600 Z" fill="#FFF7EB" />
+  <!-- Ears -->
+  <path d="M272 265 L252 135 L354 195 Z" fill="#E69148" stroke="#D17B34" stroke-width="6" stroke-linejoin="round" />
+  <path d="M284 242 L273 162 L338 202 Z" fill="#F6B89E" />
+  <path d="M528 265 L548 135 L446 195 Z" fill="#E69148" stroke="#D17B34" stroke-width="6" stroke-linejoin="round" />
+  <path d="M516 242 L527 162 L462 202 Z" fill="#F6B89E" />
+  <!-- Head -->
+  <ellipse cx="400" cy="312" rx="146" ry="128" fill="#EE9E54" />
+  <!-- Forehead tabby stripes -->
+  <path d="M400 186 L400 226" stroke="#C96F28" stroke-width="10" stroke-linecap="round" />
+  <path d="M368 192 L378 226" stroke="#C96F28" stroke-width="9" stroke-linecap="round" />
+  <path d="M432 192 L422 226" stroke="#C96F28" stroke-width="9" stroke-linecap="round" />
+  <!-- Cheek patch -->
+  <ellipse cx="400" cy="366" rx="74" ry="52" fill="#FFF7EB" />
+  <!-- Eyes -->
+  <ellipse cx="342" cy="296" rx="18" ry="20" fill="#1E242B" />
+  <circle cx="348" cy="289" r="6" fill="#FFFFFF" />
+  <ellipse cx="458" cy="296" rx="18" ry="20" fill="#1E242B" />
+  <circle cx="464" cy="289" r="6" fill="#FFFFFF" />
+  <!-- Nose & Mouth -->
+  <path d="M388 334 Q400 326 412 334 L400 350 Z" fill="#E47B72" />
+  <path d="M400 350 L400 364 M400 364 Q382 378 368 366 M400 364 Q418 378 432 366" fill="none" stroke="#473325" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+  <!-- Whiskers -->
+  <g stroke="#8E6342" stroke-width="4" stroke-linecap="round">
+    <line x1="226" y1="322" x2="306" y2="334" />
+    <line x1="218" y1="348" x2="304" y2="350" />
+    <line x1="230" y1="374" x2="308" y2="364" />
+    <line x1="574" y1="322" x2="494" y2="334" />
+    <line x1="582" y1="348" x2="496" y2="350" />
+    <line x1="570" y1="374" x2="492" y2="364" />
+  </g>
+  <!-- Collar -->
+  <path d="M308 424 Q400 456 492 424" fill="none" stroke="#FFDD2D" stroke-width="18" stroke-linecap="round" />
+  <circle cx="400" cy="444" r="14" fill="#111315" />
+</svg>

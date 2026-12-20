@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="Рыже-белая собака">
+  <rect width="800" height="600" fill="#F9F3EC" />
+  <circle cx="400" cy="340" r="215" fill="#EFE0CE" />
+  <!-- Body -->
+  <path d="M242 600 C252 465 308 422 400 422 C492 422 548 465 558 600 Z" fill="#C9733C" />
+  <path d="M332 600 C338 492 366 456 400 456 C434 456 462 492 468 600 Z" fill="#FFFBF5" />
+  <!-- Perky Ears -->
+  <path d="M276 264 L242 128 L352 194 Z" fill="#B8622E" stroke="#9F5224" stroke-width="6" stroke-linejoin="round" />
+  <path d="M286 242 L265 158 L334 202 Z" fill="#F7C9B6" />
+  <path d="M524 264 L558 128 L448 194 Z" fill="#B8622E" stroke="#9F5224" stroke-width="6" stroke-linejoin="round" />
+  <path d="M514 242 L535 158 L466 202 Z" fill="#F7C9B6" />
+  <!-- Head -->
+  <ellipse cx="400" cy="312" rx="142" ry="128" fill="#D98249" />
+  <!-- White blaze & muzzle -->
+  <path d="M384 198 C384 198 416 198 416 198 L424 316 C462 324 484 352 480 386 C474 422 440 438 400 438 C360 438 326 422 320 386 C316 352 338 324 376 316 Z" fill="#FFFBF5" />
+  <!-- Eyes -->
+  <circle cx="342" cy="296" r="16" fill="#1D2228" />
+  <circle cx="348" cy="290" r="5" fill="#FFFFFF" />
+  <circle cx="458" cy="296" r="16" fill="#1D2228" />
+  <circle cx="464" cy="290" r="5" fill="#FFFFFF" />
+  <!-- Nose & Smile -->
+  <ellipse cx="400" cy="346" rx="24" ry="17" fill="#23201E" />
+  <ellipse cx="394" cy="341" rx="6" ry="3.5" fill="#5D5650" />
+  <path d="M400 363 L400 378 M400 378 Q382 392 366 380 M400 378 Q418 392 434 380" fill="none" stroke="#3F2D20" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+  <!-- Collar -->
+  <path d="M306 426 Q400 458 494 426" fill="none" stroke="#FFDD2D" stroke-width="18" stroke-linecap="round" />
+  <circle cx="400" cy="446" r="13" fill="#111315" />
+</svg>

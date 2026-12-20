@@ -1,0 +1,99 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --font-ibm-plex-sans: "IBM Plex Sans";
+    --font-ibm-plex-mono: "IBM Plex Mono";
+    --surface: #fff;
+    --hairline: rgb(17 19 21 / 10%);
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --depth: 0 1px 2px rgb(17 19 21 / 4%), 0 8px 26px -16px rgb(17 19 21 / 12%);
+  }
+  body {
+    @apply bg-canvas text-ink antialiased;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    transition:
+      background-color 160ms var(--ease),
+      color 160ms var(--ease),
+      border-color 160ms var(--ease),
+      scale 150ms var(--ease),
+      box-shadow 160ms var(--ease);
+    -webkit-tap-highlight-color: transparent;
+  }
+  button:enabled:active,
+  a:active {
+    scale: 0.98;
+  }
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+  input,
+  select,
+  textarea {
+    min-width: 0;
+    max-width: 100%;
+  }
+  input:not([type="checkbox"], [type="radio"], [type="file"]),
+  select,
+  textarea {
+    min-height: 44px;
+  }
+  input:focus,
+  textarea:focus,
+  select:focus {
+    box-shadow: 0 0 0 3px var(--hairline);
+  }
+}
+
+@layer components {
+  .surface {
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    border-radius: 20px;
+    box-shadow: var(--depth);
+  }
+  .action {
+    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-brand px-4 text-sm font-semibold text-ink hover:bg-brand-hover disabled:opacity-50;
+  }
+  .glass {
+    background: rgb(255 255 255 / 84%);
+    border-bottom: 1px solid var(--hairline);
+    backdrop-filter: blur(22px) saturate(155%);
+    -webkit-backdrop-filter: blur(22px) saturate(155%);
+  }
+  .page-title {
+    @apply text-3xl font-semibold sm:text-[40px] sm:leading-tight;
+  }
+  .meter {
+    @apply h-1.5 overflow-hidden rounded-full bg-black/[.07];
+  }
+  .meter > div {
+    @apply h-full origin-left rounded-full bg-brand;
+    transition: transform 320ms var(--ease);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
